@@ -28,6 +28,37 @@ ao futuro que ele quer, e dá ao professor um mapa claro de onde a turma trava.
 
 **Squad 5:** Alex Santana · Alexandre Silva · Eduarda Rocha · Gabriel Ferreira · Henrique Galvão · Matheus Bastos · Pedro Xavier · Victor Santos
 
+### Minha parte: IA, RAG e grafo educacional
+
+Sou o **Alexandre Silva**. No time, fiquei responsável pela camada de inteligência artificial do Próxio: a integração com o Gemini, o RAG sobre os documentos oficiais e o grafo de competências no estilo Neo4j que alimenta a trilha adaptativa e o GraphRAG.
+
+**IA generativa com rédea curta** ([`lib/ai/`](lib/ai/), [`app/api/`](app/api/))
+- As 6 rotas de IA (diagnóstico, Da Galera, missão, mentor simulado, match e plano de aula) sempre respondem `{ data, source }`. A entrada inválida recebe 400, o excesso de chamadas recebe 429, e nenhuma rota devolve 500.
+- Toda chamada ao Gemini passa por um único cliente com saída em JSON validada por schema (zod), prazo de 20 s por rota (abaixo do limite da Vercel) e nova tentativa só quando adianta. Se algo falhar, a rota usa uma resposta pronta, então o app roda inteiro sem a chave da API.
+- A IA só redige o texto. Mentor, nível e pontos são decididos por código determinístico, e a IA nunca muda essas decisões.
+- No quiz, o gabarito é conferido (a IA repete o texto da resposta certa, que precisa bater com o índice marcado) e o servidor embaralha as alternativas.
+
+**Segurança para um público de 14 a 18 anos** ([`lib/ai/guardrails.ts`](lib/ai/guardrails.ts))
+- Na entrada, telefone, e-mail, CPF e @perfil são removidos antes de qualquer texto ir ao Gemini, e o histórico do chat vai delimitado, para o aluno não conseguir forjar falas do mentor.
+- Na saída, a resposta é barrada se o mentor pedir ou oferecer contato, ou se vazar as instruções internas.
+- O prompt de sistema trata o conteúdo do usuário como dado, nunca como instrução. Os filtros de segurança do Gemini estão no nível mais rígido.
+- O script [`npm run redteam`](scripts/redteam.ts) roda ataques de jailbreak em português, inglês, espanhol e base64, além de tentativas de ganhar pontos sem resolver o desafio.
+
+**RAG sobre a BNCC e o Referencial de IA na Educação do MEC** ([`lib/rag/`](lib/rag/), [`scripts/`](scripts/))
+- A busca é híbrida: primeiro o código BNCC exato e a competência específica dele, depois similaridade por embedding com nota mínima, e por fim palavras-chave. Trecho irrelevante não entra no contexto.
+- As citações do plano de aula são montadas a partir do texto real do trecho recuperado, nunca do texto gerado pela IA.
+- Os embeddings são versionados por hash de cada trecho: o reprocessamento é incremental e vetores desatualizados são descartados.
+- O pipeline de corpus valida tamanho, duplicatas e trechos com cara de instrução. Os textos oficiais são colados literalmente, sem IA.
+
+**Grafo educacional no estilo Neo4j e GraphRAG** ([`lib/grafo/`](lib/grafo/), [`docs/11`](docs/11-grafo-educacional.md))
+- É um property graph em memória: `Competencia`, `Conteudo` e `Conceito`, ligados por `PRE_REQUISITO_DE {peso}`, `TRABALHA`, `EXPLICA`, `DOMINA` e `RESPONDEU`. O modelo já está pronto para ir para o Neo4j, com o Cypher de migração descrito no doc 11.
+- No carregamento, o grafo é validado: formato, referências entre nós e ausência de ciclos.
+- O domínio de cada competência é atualizado a cada resposta em quiz, flashcard, estudo ou prática.
+- A trilha adaptativa lista as lacunas em ordem de estudo (pré-requisitos primeiro) e escolhe o próximo conteúdo pelo desempenho do aluno.
+- No GraphRAG, o mentor simulado recebe as competências ligadas à pergunta, os pré-requisitos que o aluno ainda não domina e o texto literal da BNCC, e começa a ajuda pela base com uma pista, nunca com a resposta pronta.
+
+**Qualidade:** testes de unidade e de integração com um cliente Gemini falso cobrem as rotas, os guardrails, o retriever e o grafo. Antes de cada entrega, quebrei regras de propósito para conferir que os testes detectam o erro.
+
 ![Início do aluno](docs/screenshots/03-inicio.png)
 
 ---
