@@ -9,11 +9,11 @@
 Plataforma web contra a evasão escolar no Ensino Médio público. Ela liga o que o aluno estuda
 ao futuro que ele quer, e dá ao professor um mapa claro de onde a turma trava.
 
-`Next.js 15` · `TypeScript strict` · `MUI` · `Gemini 2.5 Flash` · `RAG (BNCC + Referencial de IA do MEC)` · `Vitest`
+`Next.js 15` · `TypeScript strict` · `MUI` · `IA do Google` · `RAG (BNCC + Referencial de IA do MEC)` · `Vitest`
 
 </div>
 
-## 🏆 1º lugar no Desafio Empreende com IA (Google Gemini)
+## 🏆 1º lugar no Desafio Empreende com IA (Google)
 
 <table>
   <tr>
@@ -30,18 +30,18 @@ ao futuro que ele quer, e dá ao professor um mapa claro de onde a turma trava.
 
 ### Minha parte: IA, RAG e grafo educacional
 
-Sou o **Alexandre Silva**. No time, fiquei responsável pela camada de inteligência artificial do Próxio: a integração com o Gemini, o RAG sobre os documentos oficiais e o grafo de competências no estilo Neo4j que alimenta a trilha adaptativa e o GraphRAG.
+Sou o **Alexandre Silva**. No time, fiquei responsável pela camada de inteligência artificial do Próxio: a integração com a IA do Google, o RAG sobre os documentos oficiais e o grafo de competências no estilo Neo4j que alimenta a trilha adaptativa e o GraphRAG.
 
 **IA generativa com rédea curta** ([`lib/ai/`](lib/ai/), [`app/api/`](app/api/))
 - As 6 rotas de IA (diagnóstico, Da Galera, missão, mentor simulado, match e plano de aula) sempre respondem `{ data, source }`. A entrada inválida recebe 400, o excesso de chamadas recebe 429, e nenhuma rota devolve 500.
-- Toda chamada ao Gemini passa por um único cliente com saída em JSON validada por schema (zod), prazo de 20 s por rota (abaixo do limite da Vercel) e nova tentativa só quando adianta. Se algo falhar, a rota usa uma resposta pronta, então o app roda inteiro sem a chave da API.
+- Toda chamada à IA do Google passa por um único cliente com saída em JSON validada por schema (zod), prazo de 20 s por rota (abaixo do limite da Vercel) e nova tentativa só quando adianta. Se algo falhar, a rota usa uma resposta pronta, então o app roda inteiro sem a chave da API.
 - A IA só redige o texto. Mentor, nível e pontos são decididos por código determinístico, e a IA nunca muda essas decisões.
 - No quiz, o gabarito é conferido (a IA repete o texto da resposta certa, que precisa bater com o índice marcado) e o servidor embaralha as alternativas.
 
 **Segurança para um público de 14 a 18 anos** ([`lib/ai/guardrails.ts`](lib/ai/guardrails.ts))
-- Na entrada, telefone, e-mail, CPF e @perfil são removidos antes de qualquer texto ir ao Gemini, e o histórico do chat vai delimitado, para o aluno não conseguir forjar falas do mentor.
+- Na entrada, telefone, e-mail, CPF e @perfil são removidos antes de qualquer texto ir para a IA do Google, e o histórico do chat vai delimitado, para o aluno não conseguir forjar falas do mentor.
 - Na saída, a resposta é barrada se o mentor pedir ou oferecer contato, ou se vazar as instruções internas.
-- O prompt de sistema trata o conteúdo do usuário como dado, nunca como instrução. Os filtros de segurança do Gemini estão no nível mais rígido.
+- O prompt de sistema trata o conteúdo do usuário como dado, nunca como instrução. Os filtros de segurança da IA do Google estão no nível mais rígido.
 - O script [`npm run redteam`](scripts/redteam.ts) roda ataques de jailbreak em português, inglês, espanhol e base64, além de tentativas de ganhar pontos sem resolver o desafio.
 
 **RAG sobre a BNCC e o Referencial de IA na Educação do MEC** ([`lib/rag/`](lib/rag/), [`scripts/`](scripts/))
@@ -57,7 +57,7 @@ Sou o **Alexandre Silva**. No time, fiquei responsável pela camada de inteligê
 - A trilha adaptativa lista as lacunas em ordem de estudo (pré-requisitos primeiro) e escolhe o próximo conteúdo pelo desempenho do aluno.
 - No GraphRAG, o mentor simulado recebe as competências ligadas à pergunta, os pré-requisitos que o aluno ainda não domina e o texto literal da BNCC, e começa a ajuda pela base com uma pista, nunca com a resposta pronta.
 
-**Qualidade:** testes de unidade e de integração com um cliente Gemini falso cobrem as rotas, os guardrails, o retriever e o grafo. Antes de cada entrega, quebrei regras de propósito para conferir que os testes detectam o erro.
+**Qualidade:** testes de unidade e de integração com um cliente de IA falso cobrem as rotas, os guardrails, o retriever e o grafo. Antes de cada entrega, quebrei regras de propósito para conferir que os testes detectam o erro.
 
 ![Início do aluno](docs/screenshots/03-inicio.png)
 
@@ -82,7 +82,7 @@ O Próxio atua nos dois lados:
 3. **Decisões determinísticas e auditáveis.** Nível, pontos, ranking de carreiras, match e sinais de atenção são código em `lib/domain/`, coberto por testes. A IA só redige texto.
 4. **Professor no comando.** Todo plano de aula é editável e só existe "oficialmente" depois de aprovado.
 5. **Sem rótulos.** Sinais de evasão aparecem **somente** na tela do professor, como "vale uma conversa" com motivos. Nunca para o aluno, nunca como nota de risco.
-6. **Privacidade.** Nome, frequência e sinais de evasão não são enviados ao Gemini. A chave de API fica só no servidor.
+6. **Privacidade.** Nome, frequência e sinais de evasão não são enviados à IA do Google. A chave de API fica só no servidor.
 7. **IA sempre identificada.** O mentor simulado se apresenta como IA, nunca pede dados pessoais, e há guardrail de saída.
 
 ---
@@ -177,7 +177,7 @@ O aluno acessa principalmente pelo celular. A navegação vira barra inferior e 
 |---|---|---|---|---|
 | <img src="docs/screenshots/22-mobile-inicio.png" width="160" /> | <img src="docs/screenshots/23-mobile-perfil.png" width="160" /> | <img src="docs/screenshots/24-mobile-carreiras.png" width="160" /> | <img src="docs/screenshots/25-mobile-missoes.png" width="160" /> | <img src="docs/screenshots/26-mobile-galera.png" width="160" /> |
 
-> **Sobre os prints.** Foram gerados sem `GEMINI_API_KEY`, portanto os textos de IA (mentor, quiz, plano) vêm dos fallbacks versionados em `data/fallbacks/`, e o selo **"IA offline"** aparece no canto. É o comportamento previsto: o app nunca devolve erro por falha de IA. Com a chave configurada, esses textos são gerados pelo Gemini, e o plano de aula traz as citações recuperadas do corpus (no print do editor, o painel de citações está vazio por causa do fallback).
+> **Sobre os prints.** Foram gerados sem `GEMINI_API_KEY`, portanto os textos de IA (mentor, quiz, plano) vêm dos fallbacks versionados em `data/fallbacks/`, e o selo **"IA offline"** aparece no canto. É o comportamento previsto: o app nunca devolve erro por falha de IA. Com a chave configurada, esses textos são gerados pela IA do Google, e o plano de aula traz as citações recuperadas do corpus (no print do editor, o painel de citações está vazio por causa do fallback).
 
 ---
 
@@ -201,7 +201,7 @@ Detalhes e justificativas em [`docs/07-regras-de-negocio.md`](docs/07-regras-de-
 ### IA com rédea curta
 
 - Toda chamada passa por `generateJson`: **schema zod + timeout + retry + fallback**. As rotas respondem `{ data, source }` e não devolvem 500.
-- O Gemini só **redige**: texto do quiz, explicação do match, respostas do mentor simulado e plano de aula. Nunca escolhe mentor, nível ou pontos.
+- A IA do Google só **redige**: texto do quiz, explicação do match, respostas do mentor simulado e plano de aula. Nunca escolhe mentor, nível ou pontos.
 - **RAG** sobre o corpus oficial (BNCC do Ensino Médio e Referencial de IA na Educação), com embeddings `text-embedding-004`, busca por cosseno e fallback lexical. Os textos da BNCC são literais; as citações do plano usam o chunk recuperado.
 - **GraphRAG** no mentor simulado: grafo de competências com pré-requisitos, trilha adaptativa e domínio por habilidade (`lib/grafo/`, `lib/rag/graphrag.ts`). Ver [`docs/11-grafo-educacional.md`](docs/11-grafo-educacional.md).
 - **Guardrails** de entrada e saída (`lib/ai/guardrails.ts`) e um script de red team (`npm run redteam`).
@@ -281,7 +281,7 @@ Este é um MVP funcional, não um produto em produção. Para ser honesto sobre 
 **Roadmap**
 - Autenticação real e banco de dados (o modelo do grafo já é de property graph, pronto para Neo4j).
 - Integração com a secretaria/boletim estadual.
-- Interface do mentor real e videochamada; mentor por voz (Gemini Live).
+- Interface do mentor real e videochamada; mentor por voz (API de voz do Google).
 - Faixa salarial (Novo CAGED/RAIS), PDF do plano, notificações, painel do gestor, indicar colega (nível 5).
 
 ---
@@ -296,7 +296,7 @@ Este é um MVP funcional, não um produto em produção. Para ser honesto sobre 
 | [docs/03-escopo-mvp.md](docs/03-escopo-mvp.md) | Histórias, rotas, fora do escopo, roteiro de demo |
 | [docs/04-arquitetura.md](docs/04-arquitetura.md) | Stack, pastas, estado, contratos das rotas, RAG, deploy |
 | [docs/05-modelo-de-dados.md](docs/05-modelo-de-dados.md) | Tipos e especificação do seed |
-| [docs/06-ia-rag-prompts.md](docs/06-ia-rag-prompts.md) | Cliente Gemini, prompts, corpus, retriever, fallbacks |
+| [docs/06-ia-rag-prompts.md](docs/06-ia-rag-prompts.md) | Cliente de IA, prompts, corpus, retriever, fallbacks |
 | [docs/07-regras-de-negocio.md](docs/07-regras-de-negocio.md) | Diagnóstico, afinidades, pontos, níveis, match, evasão |
 | [docs/08-plano-implementacao.md](docs/08-plano-implementacao.md) | Plano de execução do hackathon |
 | [docs/09-design-system.md](docs/09-design-system.md) | Tokens, tipografia, componentes e movimento |
