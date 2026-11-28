@@ -13,6 +13,21 @@ ao futuro que ele quer, e dá ao professor um mapa claro de onde a turma trava.
 
 </div>
 
+## 🏆 1º lugar no Desafio Empreende com IA (Google Gemini)
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/fotos/premiacao.jpg" alt="Telão do Desafio Empreende com IA anunciando o Próxio, da Squad 5, em 1º lugar" /></td>
+    <td width="50%" align="center"><img src="docs/fotos/squad-5.jpg" alt="Squad 5 reunida em frente ao letreiro do Google depois da premiação" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Anúncio do 1º lugar</sub></td>
+    <td align="center"><sub>Squad 5 depois da premiação</sub></td>
+  </tr>
+</table>
+
+**Squad 5:** Alex Santana · Alexandre Silva · Eduarda Rocha · Gabriel Ferreira · Henrique Galvão · Matheus Bastos · Pedro Xavier · Victor Santos
+
 ![Início do aluno](docs/screenshots/03-inicio.png)
 
 ---
